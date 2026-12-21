@@ -81,7 +81,7 @@ PreTestKO	Text_Print(PreKOMsg)
 
 ; Report testsuite failure to the console
 TestError	Text_Print(ErrorMsg)
-	xthl		; Recover Caller Address
+	pop	H		; Recover Caller Address
 	Text_PrintHex4()
 	Text_NL()
 	App_Exit(1)

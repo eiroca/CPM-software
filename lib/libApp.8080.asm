@@ -36,6 +36,9 @@ PROGSTART	.var	$0200	;
 	.endif
 .endif
 
+.segment "AppData"
+App_SavedSP	.ds 2
+
 .macro App_Init(hdSz=0)
 	.if APP_LOADR == 1
 	App_HWloader(hdSz)
@@ -47,6 +50,8 @@ PROGSTART	.var	$0200	;
 	.endif
 	.if APP_SVREG == 1
 	pushRegs()
+	_HLSP()
+	shld	App_SavedSP
 	.endif
 	App_HWinit()
 	.if APP_MODE == 1
@@ -56,6 +61,8 @@ PROGSTART	.var	$0200	;
 
 .macro App_Exit(status = 0)
 	.if APP_SVREG == 1
+	lhld	App_SavedSP
+	sphl
 	popRegs()
 	.endif
 	App_HWexit(status)

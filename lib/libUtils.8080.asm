@@ -135,7 +135,7 @@
 .endmacro
 
 ; Check if _is8085;
-; Z=0 -> 8085 Z=1 -> 8080
+; Z=0 -> 8080 Z=1 -> 8085
 .macro is8085()
 	mvi	A,2
 	ana	A	; V=0 for 8085
@@ -147,33 +147,32 @@
 ; fill memory at hl, bc bytes with value in E
 .function fillMem()
 	pushRegs()
-	mov	m, E
-	mov	d, h
-	mov	e, l
-	inx	d
-	dcx	b
-@Loop	mov	a, m
-	stax	d
+	mov	a, b
+	ora	c
+	jz	@Exit
+@Loop	mov	m, E
 	inx	h
-	inx	d
 	dcx	b
 	mov	a, b
 	ora	c
 	jnz	@Loop
-	popRegs()
+@Exit	popRegs()
 .endfunction
 
 ; clear memory at hl, bc bytes
 .function clrMem()
 	pushRegs()
 	mvi	E, 0
+	mov	a, b
+	ora	c
+	jz	@Exit
 @Loop	mov	M, E
 	inx	h
 	dcx	b
 	mov	a, b
 	ora	c
 	jnz	@Loop
-	popRegs()
+@Exit	popRegs()
 .endfunction
 
 ; clear dword at HL

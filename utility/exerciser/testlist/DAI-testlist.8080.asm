@@ -163,7 +163,7 @@ TestList8085
 	.word	test_ldst
 	.word	0
 
-; CRC computed for msbt=$0105
+; CRC computed for msbt=$03F9 (DAI platform)
 
 ; 8080/8085 tests
 test_add	defTest($80,$00,$00,$00, $C53E,  msbt,$E309,$A666,$D0,$3B,$ADBB)	; ADD

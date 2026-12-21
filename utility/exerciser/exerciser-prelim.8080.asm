@@ -22,7 +22,7 @@
 ;******************************************************************************
 ;
 ; Preliminary checks. To test the minimum instructions needed to proceed
-; Errors are 'reported' by "jmp TestError".
+; Errors are 'reported' by "call TestError".
 ;
 ;******************************************************************************
 ;
@@ -47,13 +47,13 @@ stksav	.ds	2
 	push	h
 	pop	psw
 	cc	@lab1
-	jmp	TestError
+	call	TestError
 @lab1	pop	h
 	lxi	h,$D7 ^ 1
 	push	h
 	pop	psw
 	cnc	@lab2
-	jmp	TestError
+	call	TestError
 @lab2	pop	h
 	lxi	h,@lab3
 	push	h
@@ -87,13 +87,13 @@ stksav	.ds	2
 	push	h
 	pop	psw
 	cpe	@lab1
-	jmp	TestError
+	call	TestError
 @lab1	pop	h
 	lxi	h,$D7 ^ 4
 	push	h
 	pop	psw
 	cpo	@lab2
-	jmp	TestError
+	call	TestError
 @lab2	pop	h
 	lxi	h,@lab3
 	push	h
@@ -127,13 +127,13 @@ stksav	.ds	2
 	push	h
 	pop	psw
 	cz	@lab1
-	jmp	TestError
+	call	TestError
 @lab1	pop	h
 	lxi	h,$D7 ^ $40
 	push	h
 	pop	psw
 	cnz	@lab2
-	jmp	TestError
+	call	TestError
 @lab2	pop	h
 	lxi	h,@lab3
 	push	h
@@ -167,13 +167,13 @@ stksav	.ds	2
 	push	h
 	pop	psw
 	cm	@lab1
-	jmp	TestError
+	call	TestError
 @lab1	pop	h
 	lxi	h,$D7 ^ $80
 	push	h
 	pop	psw
 	cp	@lab2
-	jmp	TestError
+	call	TestError
 @lab2	pop	h
 	lxi	h,@lab3
 	push	h

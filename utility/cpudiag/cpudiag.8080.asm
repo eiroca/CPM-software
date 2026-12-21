@@ -51,7 +51,7 @@ Epilogue	Text_Print(CPUOKMsg)
 ; Report Failure to the console
 CPUError	Text_Print(KOMsg)
 	Text_Print(ErrorMsg)
-	xthl		; Recover Caller Address
+	pop	H		; Recover Caller Address
 	Text_PrintHex4()
 	Text_NL()
 	App_Exit(1)

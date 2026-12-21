@@ -1,0 +1,4 @@
+# Build artifacts (Retro Assembler)
+*.bin
+*.com
+*.prg
