@@ -3,11 +3,11 @@
 ## Build
 
 - Build all projects: `./build.sh`; single project: `./build.sh <name>` (e.g. `./build.sh helloworld`, `./build.sh utility/cpudiag`); clean artifacts: `./build.sh clean`. `build.bat` is the Windows counterpart. Project base directories default to `prog utility` and can be overridden via the `PROJECT_DIRS` environment variable (space-separated, relative to the repo root or absolute).
-- Output goes to `$BUILD_PATH/CPM-software/<project>/<project>.com` (`BUILD_PATH` defaults to `./output`).
+- Output goes to `$BUILD_PATH/<section>/<project>.com` (e.g. `./dist/prog/helloworld.com`; `BUILD_PATH` defaults to `./dist`).
 - Underlying invocation, run from the project directory:
   `dotnet --roll-forward Major ~/tools/retroassembler/retroassembler.dll <name>.8080.asm ../<name>.bin`
 - `dotnet --version` fails because no .NET SDK is installed; only the `--roll-forward Major` DLL invocation works. Do not call `retroassembler` directly.
-- The output file extension is forced by the source's `.format` directive (all current sources use `"bin"`), not by the filename passed. `build.sh` / `build.bat` then move the `.bin` to `<project>.com` under `$BUILD_PATH/CPM-software/<project>/`.
+- The output file extension is forced by the source's `.format` directive (all current sources use `"bin"`), not by the filename passed. `build.sh` / `build.bat` then move the `.bin` to `<project>.com` under `$BUILD_PATH/<section>/`.
 - Override the assembler path with `RETROASSEMBLER=/path/to/retroassembler.dll`.
 - Generated `.bin` / `.com` / `.prg` files are gitignored; never commit them.
 

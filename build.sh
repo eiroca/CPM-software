@@ -14,22 +14,22 @@
 #   RETROASSEMBLER  path to retroassembler.dll
 #                   (default: ~/tools/retroassembler/retroassembler.dll)
 #   DOTNET          dotnet executable (default: dotnet)
-#   BUILD_PATH      output base directory (default: ./output)
+#   BUILD_PATH      output base directory (default: ./dist)
 #   PROJECT_DIRS    project base directories, whitespace-separated and
 #                   relative to the repository root (default: "prog utility")
 #
-# Each project directory <name>/ must contain <name>.8080.asm. The assembler
-# writes <name>.bin next to it, which is then moved to
-# $BUILD_PATH/CPM-software/<name>/<name>.com.
+# Each project directory <sezione>/<name>/ must contain <name>.8080.asm. The
+# assembler writes <name>.bin next to it, which is then moved to
+# $BUILD_PATH/<sezione>/<name>.com (e.g. ./dist/prog/helloworld.com).
 #
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ASSEMBLER="${RETROASSEMBLER:-$HOME/tools/retroassembler/retroassembler.dll}"
 DOTNET="${DOTNET:-dotnet}"
-BUILD_PATH="${BUILD_PATH:-./output}"
+BUILD_PATH="${BUILD_PATH:-./dist}"
 BUILD_PATH="${BUILD_PATH%/}"
-OUT_ROOT="${BUILD_PATH:-.}/CPM-software"
+OUT_ROOT="${BUILD_PATH:-.}"
 PROJECT_DIRS="${PROJECT_DIRS:-prog utility}"
 
 usage() {
@@ -87,12 +87,16 @@ resolve_target() {
 
 build_one() {
 	local dir="$1"
-	local name parent src bin outdir out
+	local name parent section src bin outdir out
 	name="$(basename -- "$dir")"
 	parent="$(dirname -- "$dir")"
+	section="${parent#"$ROOT"/}"
+	if [[ "$section" == "$parent" ]]; then
+		section="$(basename -- "$parent")"
+	fi
 	src="$name.8080.asm"
 	bin="$parent/$name.bin"
-	outdir="$OUT_ROOT/$name"
+	outdir="$OUT_ROOT/$section"
 	out="$outdir/$name.com"
 
 	[[ -f "$dir/$src" ]] || die "missing source: ${dir#"$ROOT"/}/$src"

@@ -13,8 +13,9 @@ Requires the .NET runtime and Retro Assembler (`retroassembler.dll`).
 ```
 
 `build.sh` assembles each `<project>/<project>.8080.asm` and places the
-resulting `<project>.com` in `$BUILD_PATH/CPM-software/<project>/`.
-`BUILD_PATH` defaults to `./output`. Override the assembler location with
+resulting `<project>.com` in `$BUILD_PATH/<section>/`
+(e.g. `./dist/prog/helloworld.com`).
+`BUILD_PATH` defaults to `./dist`. Override the assembler location with
 `RETROASSEMBLER=/path/to/retroassembler.dll` if needed.
 
 Project base directories default to `prog utility`; override them with the

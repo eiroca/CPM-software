@@ -162,10 +162,10 @@
 ; clear memory at hl, bc bytes
 .function clrMem()
 	pushRegs()
-	mvi	E, 0
 	mov	a, b
 	ora	c
 	jz	@Exit
+	mvi	E, 0
 @Loop	mov	M, E
 	inx	h
 	dcx	b
