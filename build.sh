@@ -1,32 +1,35 @@
 #!/usr/bin/env bash
 #
 # Build CP/M binaries with Retro Assembler.
-# Linux counterpart of the per-project compile.bat files.
+# Linux counterpart of the Windows build.bat script.
 #
 # Usage:
 #   ./build.sh                 build every project (prog/* and utility/*)
 #   ./build.sh helloworld      build only the given project(s)
 #   ./build.sh prog/helloworld utility/cpudiag
-#   ./build.sh clean           remove generated .com files
+#   ./build.sh clean           remove generated output and artifacts
 #   ./build.sh -h|--help       show this help
 #
 # Environment:
 #   RETROASSEMBLER  path to retroassembler.dll
 #                   (default: ~/tools/retroassembler/retroassembler.dll)
 #   DOTNET          dotnet executable (default: dotnet)
+#   BUILD_PATH      output base directory (default: ./output)
 #
 # Each project directory <name>/ must contain <name>.8080.asm. The assembler
-# writes <name>.bin next to it, which is then renamed to <name>.com in the
-# parent directory, exactly like compile.bat does.
+# writes <name>.bin next to it, which is then moved to
+# $BUILD_PATH/CPM-software/<name>/<name>.com.
 #
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ASSEMBLER="${RETROASSEMBLER:-$HOME/tools/retroassembler/retroassembler.dll}"
 DOTNET="${DOTNET:-dotnet}"
+BUILD_PATH="${BUILD_PATH:-./output}"
+OUT_ROOT="${BUILD_PATH%/}/CPM-software"
 
 usage() {
-	sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+	sed -n '3,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 die() {
@@ -68,14 +71,16 @@ resolve_target() {
 
 build_one() {
 	local dir="$1"
-	local name parent src bin out
+	local name parent src bin outdir out
 	name="$(basename -- "$dir")"
 	parent="$(dirname -- "$dir")"
 	src="$name.8080.asm"
 	bin="$parent/$name.bin"
-	out="$parent/$name.com"
+	outdir="$OUT_ROOT/$name"
+	out="$outdir/$name.com"
 
 	[[ -f "$dir/$src" ]] || die "missing source: ${dir#"$ROOT"/}/$src"
+	mkdir -p -- "$outdir"
 
 	echo "==> $name"
 	(
@@ -83,7 +88,7 @@ build_one() {
 		"$DOTNET" --roll-forward Major "$ASSEMBLER" "$src" "../$name.bin"
 	)
 	mv -f -- "$bin" "$out"
-	echo "    -> ${out#"$ROOT"/}"
+	echo "    -> $out"
 }
 
 clean() {
@@ -93,6 +98,10 @@ clean() {
 		echo "rm $f"
 		rm -f -- "$f"
 	done
+	if [[ -d "$OUT_ROOT" ]]; then
+		echo "rm -rf $OUT_ROOT"
+		rm -rf -- "$OUT_ROOT"
+	fi
 }
 
 main() {

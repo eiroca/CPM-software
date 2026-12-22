@@ -2,19 +2,20 @@
 
 ## Build
 
-- Build all projects: `./build.sh`; single project: `./build.sh <name>` (e.g. `./build.sh helloworld`, `./build.sh utility/cpudiag`); clean artifacts: `./build.sh clean`.
+- Build all projects: `./build.sh`; single project: `./build.sh <name>` (e.g. `./build.sh helloworld`, `./build.sh utility/cpudiag`); clean artifacts: `./build.sh clean`. `build.bat` is the Windows counterpart.
+- Output goes to `$BUILD_PATH/CPM-software/<project>/<project>.com` (`BUILD_PATH` defaults to `./output`).
 - Underlying invocation, run from the project directory:
   `dotnet --roll-forward Major ~/tools/retroassembler/retroassembler.dll <name>.8080.asm ../<name>.bin`
 - `dotnet --version` fails because no .NET SDK is installed; only the `--roll-forward Major` DLL invocation works. Do not call `retroassembler` directly.
-- The output file extension is forced by the source's `.format` directive (all current sources use `"bin"`), not by the filename passed. `build.sh` then renames the `.bin` to `<name>.com` in the parent directory, matching the legacy `compile.bat` scripts.
+- The output file extension is forced by the source's `.format` directive (all current sources use `"bin"`), not by the filename passed. `build.sh` / `build.bat` then move the `.bin` to `<project>.com` under `$BUILD_PATH/CPM-software/<project>/`.
 - Override the assembler path with `RETROASSEMBLER=/path/to/retroassembler.dll`.
 - Generated `.bin` / `.com` / `.prg` files are gitignored; never commit them.
 
 ## Project layout
 
-- Each buildable program is `prog/<name>/<name>.8080.asm` or `utility/<name>/<name>.8080.asm`; directory name must equal the main assembly base name (that is how `build.sh` and `compile.bat` discover it).
+- Each buildable program is `prog/<name>/<name>.8080.asm` or `utility/<name>/<name>.8080.asm`; directory name must equal the main assembly base name (that is how `build.sh` and `build.bat` discover it).
 - Program entry point: `Main` at `.org PROGSTART`, exiting via `App_Exit(...)`.
-- The per-project `compile.bat` files are legacy Windows build scripts; `build.sh` is their Linux equivalent.
+- `build.bat` is the single Windows build script at the repo root; `build.sh` is its Linux equivalent.
 
 ## Shared libraries and assembler dialect
 
