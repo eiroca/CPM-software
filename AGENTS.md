@@ -2,7 +2,7 @@
 
 ## Build
 
-- Build all projects: `./build.sh`; single project: `./build.sh <name>` (e.g. `./build.sh helloworld`, `./build.sh utility/cpudiag`); clean artifacts: `./build.sh clean`. `build.bat` is the Windows counterpart.
+- Build all projects: `./build.sh`; single project: `./build.sh <name>` (e.g. `./build.sh helloworld`, `./build.sh utility/cpudiag`); clean artifacts: `./build.sh clean`. `build.bat` is the Windows counterpart. Project base directories default to `prog utility` and can be overridden via the `PROJECT_DIRS` environment variable (space-separated, relative to the repo root or absolute).
 - Output goes to `$BUILD_PATH/CPM-software/<project>/<project>.com` (`BUILD_PATH` defaults to `./output`).
 - Underlying invocation, run from the project directory:
   `dotnet --roll-forward Major ~/tools/retroassembler/retroassembler.dll <name>.8080.asm ../<name>.bin`

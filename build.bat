@@ -4,15 +4,17 @@ setlocal EnableExtensions EnableDelayedExpansion
 rem Build CP/M binaries with Retro Assembler on Windows.
 rem
 rem Usage:
-rem   build.bat                         build every project (prog and utility)
+rem   build.bat                         build every project (from PROJECT_DIRS)
 rem   build.bat helloworld              build only the given project(s)
-rem   build.bat prog\helloworld utility\cpudiag
+rem   build.bat utility\cpudiag         utility\cpudiag
 rem   build.bat clean                   remove generated output and artifacts
 rem   build.bat -h | --help             show this help
 rem
 rem Environment:
 rem   RETROASSEMBLER  assembler executable (default: retroassembler)
 rem   BUILD_PATH      output base directory (default: .\output)
+rem   PROJECT_DIRS    project base directories, space-separated and
+rem                   relative to the repository root (default: prog utility)
 rem
 rem Output: %BUILD_PATH%\CPM-software\<project>\<project>.com
 
@@ -21,6 +23,7 @@ if "%ROOT:~-1%"=="\" set "ROOT=%ROOT:~0,-1%"
 if not defined RETROASSEMBLER set "RETROASSEMBLER=retroassembler"
 if not defined BUILD_PATH set "BUILD_PATH=.\output"
 if "%BUILD_PATH:~-1%"=="\" set "BUILD_PATH=%BUILD_PATH:~0,-1%"
+if not defined PROJECT_DIRS set "PROJECT_DIRS=prog utility"
 set "OUT_ROOT=%BUILD_PATH%\CPM-software"
 
 if "%~1"=="" goto build_all
@@ -36,8 +39,13 @@ shift
 goto target_loop
 
 :build_all
-for /d %%D in ("%ROOT%\prog\*") do call :build_one "%%~fD"
-for /d %%D in ("%ROOT%\utility\*") do call :build_one "%%~fD"
+for %%B in (%PROJECT_DIRS%) do (
+	if exist "%ROOT%\%%~B\" (
+		for /d %%D in ("%ROOT%\%%~B\*") do call :build_one "%%~fD"
+	) else (
+		if exist "%%~B\" for /d %%D in ("%%~B\*") do call :build_one "%%~fD"
+	)
+)
 goto finish
 
 :handle_target
@@ -50,13 +58,15 @@ if exist "%TARGET%\" (
 	call :build_one "%TARGET%"
 	exit /b 0
 )
-if exist "%ROOT%\prog\%TARGET%\" (
-	call :build_one "%ROOT%\prog\%TARGET%"
-	exit /b 0
-)
-if exist "%ROOT%\utility\%TARGET%\" (
-	call :build_one "%ROOT%\utility\%TARGET%"
-	exit /b 0
+for %%B in (%PROJECT_DIRS%) do (
+	if exist "%ROOT%\%%~B\%TARGET%\" (
+		call :build_one "%ROOT%\%%~B\%TARGET%"
+		exit /b 0
+	)
+	if exist "%%~B\%TARGET%\" (
+		call :build_one "%%~B\%TARGET%"
+		exit /b 0
+	)
 )
 echo error: not a directory or known project: %TARGET% 1>&2
 set "BUILD_FAILED=1"
@@ -101,17 +111,26 @@ exit /b 0
 
 :clean
 if exist "%OUT_ROOT%" rmdir /s /q "%OUT_ROOT%"
-for %%F in ("%ROOT%\prog\*.com" "%ROOT%\utility\*.com") do (
-	if exist "%%~fF" del /q "%%~fF"
-)
-for /d %%D in ("%ROOT%\prog\*" "%ROOT%\utility\*") do (
-	if exist "%%~fD\*.bin" del /q "%%~fD\*.bin"
+for %%B in (%PROJECT_DIRS%) do (
+	if exist "%ROOT%\%%~B\" (
+		call :clean_base "%ROOT%\%%~B"
+	) else (
+		call :clean_base "%%~B"
+	)
 )
 goto finish
 
+:clean_base
+if exist "%~1\" (
+	for %%F in ("%~1\*.com") do if exist "%%~fF" del /q "%%~fF"
+	for /d %%D in ("%~1\*") do if exist "%%~fD\*.bin" del /q "%%~fD\*.bin"
+)
+exit /b 0
+
 :usage
 echo Usage: build.bat [project ... ^| clean ^| -h ^| --help]
-echo   Build every project in prog\ and utility\ when no project is given.
+echo   Build every project in the PROJECT_DIRS directories when no project is given.
+echo   PROJECT_DIRS defaults to "prog utility".
 echo   Output goes to %%BUILD_PATH%%\CPM-software^\<project^\>^\<project^.com
 echo   BUILD_PATH defaults to .\output
 exit /b 0

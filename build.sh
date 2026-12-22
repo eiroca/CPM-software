@@ -4,9 +4,9 @@
 # Linux counterpart of the Windows build.bat script.
 #
 # Usage:
-#   ./build.sh                 build every project (prog/* and utility/*)
+#   ./build.sh                 build every project (from PROJECT_DIRS)
 #   ./build.sh helloworld      build only the given project(s)
-#   ./build.sh prog/helloworld utility/cpudiag
+#   ./build.sh utility/cpudiag utility/cpudiag
 #   ./build.sh clean           remove generated output and artifacts
 #   ./build.sh -h|--help       show this help
 #
@@ -15,6 +15,8 @@
 #                   (default: ~/tools/retroassembler/retroassembler.dll)
 #   DOTNET          dotnet executable (default: dotnet)
 #   BUILD_PATH      output base directory (default: ./output)
+#   PROJECT_DIRS    project base directories, whitespace-separated and
+#                   relative to the repository root (default: "prog utility")
 #
 # Each project directory <name>/ must contain <name>.8080.asm. The assembler
 # writes <name>.bin next to it, which is then moved to
@@ -26,10 +28,12 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ASSEMBLER="${RETROASSEMBLER:-$HOME/tools/retroassembler/retroassembler.dll}"
 DOTNET="${DOTNET:-dotnet}"
 BUILD_PATH="${BUILD_PATH:-./output}"
-OUT_ROOT="${BUILD_PATH%/}/CPM-software"
+BUILD_PATH="${BUILD_PATH%/}"
+OUT_ROOT="${BUILD_PATH:-.}/CPM-software"
+PROJECT_DIRS="${PROJECT_DIRS:-prog utility}"
 
 usage() {
-	sed -n '3,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+	sed -n '3,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 die() {
@@ -37,13 +41,25 @@ die() {
 	exit 1
 }
 
-# Print the project directories to build (top-level dirs of prog/ and utility/).
+# Resolve PROJECT_DIRS entries to absolute paths (one per line).
+project_bases() {
+	local base
+	for base in $PROJECT_DIRS; do
+		if [[ "$base" = /* ]]; then
+			printf '%s\n' "${base%/}"
+		else
+			printf '%s\n' "$ROOT/${base%/}"
+		fi
+	done
+}
+
+# Print the project directories to build (top-level dirs of PROJECT_DIRS).
 discover_projects() {
 	local base
-	for base in "$ROOT/prog" "$ROOT/utility"; do
+	while IFS= read -r base; do
 		[[ -d "$base" ]] || continue
 		find "$base" -mindepth 1 -maxdepth 1 -type d
-	done | sort
+	done < <(project_bases) | sort
 }
 
 # Resolve a user-supplied target (name, relative or absolute path) to a dir.
@@ -57,7 +73,7 @@ resolve_target() {
 		return 0
 	fi
 
-	# Allow bare project names, e.g. "helloworld" for prog/helloworld.
+	# Allow bare project names, e.g. "helloworld" for <base>/helloworld.
 	while IFS= read -r dir; do
 		[[ "$(basename -- "$dir")" == "$target" ]] && matches+=("$dir")
 	done < <(discover_projects)
@@ -93,11 +109,15 @@ build_one() {
 
 clean() {
 	local f
+	local base
 	shopt -s nullglob
-	for f in "$ROOT"/prog/*.com "$ROOT"/utility/*.com "$ROOT"/prog/*/*.bin "$ROOT"/utility/*/*.bin; do
-		echo "rm $f"
-		rm -f -- "$f"
-	done
+	while IFS= read -r base; do
+		[[ -d "$base" ]] || continue
+		for f in "$base"/*.com "$base"/*/*.bin; do
+			echo "rm $f"
+			rm -f -- "$f"
+		done
+	done < <(project_bases)
 	if [[ -d "$OUT_ROOT" ]]; then
 		echo "rm -rf $OUT_ROOT"
 		rm -rf -- "$OUT_ROOT"

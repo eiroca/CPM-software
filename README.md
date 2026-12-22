@@ -17,5 +17,9 @@ resulting `<project>.com` in `$BUILD_PATH/CPM-software/<project>/`.
 `BUILD_PATH` defaults to `./output`. Override the assembler location with
 `RETROASSEMBLER=/path/to/retroassembler.dll` if needed.
 
-On Windows, use the single root `build.bat` script with the same arguments
-and `BUILD_PATH` behavior.
+Project base directories default to `prog utility`; override them with the
+whitespace-separated `PROJECT_DIRS` environment variable (absolute paths are
+also accepted).
+
+On Windows, use the single root `build.bat` script with the same arguments,
+`BUILD_PATH`, and `PROJECT_DIRS` behavior.
