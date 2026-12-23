@@ -36,9 +36,6 @@
 
 ; display hex string (pointer in hl, byte count in b)
 .function Text_PrintHexStr()
-	mov	A, B
-	ora	A
-	rz
 @Loop	mov	A, M
 	push	H
 	push	B
