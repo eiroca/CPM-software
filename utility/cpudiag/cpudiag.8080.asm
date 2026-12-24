@@ -19,6 +19,12 @@
 Main	App_Init()
 	Text_Home()
 	Text_Print(WelcomMsg)
+	Text_Print(CPUMsg)
+	is8085()
+	jz @Im8085
+	Text_Print(CPU8080)
+	jmp JUMPTest
+@Im8085	Text_Print(CPU8085)
 
 ; TEST JUMP INSTRUCTIONS AND FLAGS
 JUMPTest	Text_Print(JMPTstMsg)
@@ -58,6 +64,9 @@ CPUError	Text_Print(KOMsg)
 
 .data
 WelcomMsg	Text_MSG("8080/8085 CPU Diagnostic")
+CPUMsg	Text_STR("CPU: ")
+CPU8080	Text_MSG("8080")
+CPU8085	Text_MSG("8085")
 JMPTstMsg	Text_STR("JMP tests: ")
 AIMTstMsg	Text_STR("Accumulator and immediates tests: ")
 CALTstMsg	Text_STR("Call and Rets tests: ")
